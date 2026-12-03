@@ -1,4 +1,5 @@
 import { getSupabase } from './supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import {
   PublicationAuthor,
   PublicationAuthorRole,
@@ -615,6 +616,10 @@ export const upsertPublicationToSupabase = async (
   };
 
   const client = getSupabase();
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   let previousKey = itemToCache.vaultJsonId || '';
   let previousNodeUrl = itemToCache.storageNodeUrl || '';
@@ -764,7 +769,10 @@ export const patchPublicationFavoriteInSupabase = async (
   safeWriteLocalPublications(nextLocal);
 
   const client = getSupabase();
-  if (!client) return true;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const { error } = await client
@@ -794,7 +802,10 @@ export const deletePublicationFromSupabase = async (id: string): Promise<boolean
   safeWriteLocalPublications(filteredLocal);
 
   const client = getSupabase();
-  if (!client) return true;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const { data: existing } = await client

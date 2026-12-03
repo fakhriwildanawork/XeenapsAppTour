@@ -7,7 +7,7 @@ import {
   deleteActivityStorageFile,
   uploadActivityFileToS3,
 } from '@logic/services/ActivityService';
-import { showXeenapsToast, XEENAPS_SWAL_CONFIG } from '@logic/utils';
+import { showXeenapsToast, XEENAPS_SWAL_CONFIG, showTourPromoToast } from '@logic/utils';
 import { formatFileSizeLabel } from './activityHelpers';
 
 export const isStagedActivityVaultItem = (item: ActivityVaultItem): boolean =>
@@ -123,16 +123,7 @@ export const commitStagedActivityVaultUploads = async (
   }
 
   if (!quotaResult.ok) {
-    await Swal.fire({
-      ...XEENAPS_SWAL_CONFIG,
-      icon: 'warning',
-      title:
-        quotaResult.reason === 'NO_CONFIG' ? 'Storage Not Configured' : 'Storage Full',
-      text:
-        quotaResult.reason === 'NO_CONFIG'
-          ? 'Please configure an active S3 storage node in Settings before saving uploaded files.'
-          : 'Your remaining storage quota is insufficient for these staged files.',
-    });
+    void showTourPromoToast();
     return {
       ok: false,
       committedItems: items,

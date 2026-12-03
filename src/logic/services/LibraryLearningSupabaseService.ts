@@ -1,4 +1,5 @@
 import { getSupabase } from '../libs/supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import {
   ActiveRecallMode,
   DueReviewItem,
@@ -262,7 +263,10 @@ export const upsertLearningStateToSupabase = async (
   safeWriteLocalState(state.libraryId, state);
 
   const client = getSupabase();
-  if (!client) return { success: true, savedToDb: false };
+  if (!client) {
+    void showTourPromoToast();
+    return { success: false, savedToDb: false };
+  }
 
   const nowIso = new Date().toISOString();
   const tz = getUserTimezone();
@@ -368,7 +372,10 @@ export const upsertLearningSessionToSupabase = async (
   );
 
   const client = getSupabase();
-  if (!client) return { success: true, savedToDb: false };
+  if (!client) {
+    void showTourPromoToast();
+    return { success: false, savedToDb: false };
+  }
 
   const nowIso = new Date().toISOString();
   const tz = getUserTimezone();

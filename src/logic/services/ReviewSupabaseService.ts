@@ -12,6 +12,7 @@ import {
 } from '@logic/types';
 import { getSupabase } from './supabaseClient';
 import { getResearchDbClient } from '../libs/researchDbClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import { LIBRARY_LIST_COLUMNS, normalizeLibraryItem } from './LibrarySupabaseService';
 import {
   executeResilientSelect,
@@ -288,7 +289,10 @@ export const fetchReviewProjectByIdFromSupabase = async (id: string): Promise<Re
 
 export const upsertReviewProjectToSupabase = async (project: ReviewProject): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
   const audit = nowAudit();
   const payload: Record<string, any> = {
     id: project.id,
@@ -327,7 +331,10 @@ export const upsertReviewProjectToSupabase = async (project: ReviewProject): Pro
 
 export const deleteReviewProjectFromSupabase = async (id: string): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client || !id) return false;
+  if (!client || !id) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   try {
     const [{ data: projRow }, { data: themeRows }] = await Promise.all([
@@ -590,7 +597,10 @@ export const upsertReviewItemsBatchToSupabase = async (
   items: ReviewScreeningItem[]
 ): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client || items.length === 0) return false;
+  if (!client || items.length === 0) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
   const audit = nowAudit();
 
   // Bundle all abstracts per project into ONE S3 JSON file (prevents N Class A PUTs on batch imports)
@@ -667,7 +677,10 @@ export const patchReviewItemInSupabase = async (
   patch: Record<string, any>
 ): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client || !id) return false;
+  if (!client || !id) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
   const audit = nowAudit();
   const { error } = await client
     .from('review_items')
@@ -682,7 +695,10 @@ export const patchReviewItemInSupabase = async (
 
 export const deleteReviewItemsBatchFromSupabase = async (ids: string[]): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client || ids.length === 0) return false;
+  if (!client || ids.length === 0) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
   for (let i = 0; i < ids.length; i += 200) {
     const { error } = await client.from('review_items').delete().in('id', ids.slice(i, i + 200));
     if (error) return false;
@@ -806,7 +822,10 @@ export const fetchStudyCardsByIdsFromSupabase = async (
 
 export const upsertStudyCardToSupabase = async (card: LibraryStudyCard): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
   const audit = nowAudit();
 
   const libId = (card.libraryItemId || '').trim();
@@ -1037,7 +1056,10 @@ export const upsertReviewThemesBatchToSupabase = async (
   themes: ReviewThemeGroup[]
 ): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client || themes.length === 0) return false;
+  if (!client || themes.length === 0) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
   const audit = nowAudit();
 
   // Fetch existing shard pointers if any caller didn't supply them
@@ -1137,7 +1159,10 @@ export const upsertReviewThemesBatchToSupabase = async (
 
 export const deleteReviewThemeFromSupabase = async (themeId: string): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client || !themeId) return false;
+  if (!client || !themeId) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   try {
     const { data: existing } = await client
@@ -1161,7 +1186,10 @@ export const deleteReviewThemeFromSupabase = async (themeId: string): Promise<bo
 
 export const deleteReviewThemesByProjectFromSupabase = async (projectId: string): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client || !projectId) return false;
+  if (!client || !projectId) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   try {
     const { data: existingRows } = await client

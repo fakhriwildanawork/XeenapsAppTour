@@ -1,4 +1,5 @@
 import { getSupabase } from './supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import { PdfAnnotation } from '@logic/types';
 import { getUserTimezone } from '@logic/utils';
 
@@ -211,7 +212,8 @@ export const syncAnnotationsBatchWithDetails = async (
 
   const client = getSupabase();
   if (!client) {
-    return { success: true, annotations: normalizedAnnotations };
+    void showTourPromoToast();
+    return { success: false, annotations: normalizedAnnotations };
   }
 
   if (!isValidUuid(libraryId)) {
@@ -363,7 +365,10 @@ export const updateAnnotationInSupabase = async (
   }
 
   const client = getSupabase();
-  if (!client) return true;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const nowIso = new Date().toISOString();
@@ -414,7 +419,10 @@ export const deleteAnnotationFromSupabase = async (
   }
 
   const client = getSupabase();
-  if (!client) return true;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const { error } = await client

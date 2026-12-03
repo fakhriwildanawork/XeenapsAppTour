@@ -14,6 +14,7 @@ import {
 import { getCurrentDeviceISO, getUserTimezone } from '@logic/utils';
 import { executeResilientSelect } from '../utils/supabaseSelectHelper';
 import { getSupabase } from './supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import {
   deleteJsonShard,
   hydrateManyWithConcurrency,
@@ -498,7 +499,10 @@ export const upsertTracerProjectToSupabase = async (
   project: TracerProject
 ): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const nowIso = getCurrentDeviceISO();
@@ -609,7 +613,10 @@ export const upsertTracerProjectToSupabase = async (
 
 export const deleteTracerProjectFromSupabase = async (id: string): Promise<boolean> => {
   const client = getSupabase();
-  if (!client || !id) return false;
+  if (!client || !id) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   try {
     try {
@@ -677,7 +684,10 @@ export const fetchProjectTodosFromSupabase = async (
 
 export const upsertProjectTodoToSupabase = async (todo: TracerTodo): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const nowIso = getCurrentDeviceISO();
@@ -712,7 +722,10 @@ export const upsertProjectTodoToSupabase = async (todo: TracerTodo): Promise<boo
 
 export const deleteProjectTodoFromSupabase = async (id: string): Promise<boolean> => {
   const client = getSupabase();
-  if (!client || !id) return false;
+  if (!client || !id) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
   try {
     const { error } = await client.from('tracer_todos').delete().eq('id', id);
     return !error;
@@ -776,7 +789,10 @@ export const fetchProjectNotesFromSupabase = async (
 
 export const upsertProjectNoteToSupabase = async (note: TracerLog): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const nowIso = getCurrentDeviceISO();
@@ -858,7 +874,10 @@ export const upsertProjectNoteToSupabase = async (note: TracerLog): Promise<bool
 
 export const deleteProjectNoteFromSupabase = async (id: string): Promise<boolean> => {
   const client = getSupabase();
-  if (!client || !id) return false;
+  if (!client || !id) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
   try {
     try {
       const { data: existing } = await client
@@ -957,7 +976,10 @@ export const upsertProjectReferenceToSupabase = async (
   ref: TracerReference
 ): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const nowIso = getCurrentDeviceISO();
@@ -1040,7 +1062,10 @@ export const upsertProjectReferenceToSupabase = async (
 
 export const deleteProjectReferenceFromSupabase = async (id: string): Promise<boolean> => {
   const client = getSupabase();
-  if (!client || !id) return false;
+  if (!client || !id) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
   try {
     try {
       const { data: existing } = await client
@@ -1122,7 +1147,10 @@ export const upsertProjectFinanceToSupabase = async (
   item: TracerFinanceItem
 ): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const nowIso = getCurrentDeviceISO();
@@ -1211,7 +1239,10 @@ export const upsertProjectFinanceToSupabase = async (
 
 export const deleteProjectFinanceFromSupabase = async (id: string): Promise<boolean> => {
   const client = getSupabase();
-  if (!client || !id) return false;
+  if (!client || !id) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
   try {
     try {
       const { data: existing } = await client

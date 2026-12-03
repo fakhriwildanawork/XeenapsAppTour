@@ -1,5 +1,6 @@
 import { LiteratureArticle, AcademicSearchField } from '@logic/types';
 import { getResearchDbClient } from '../libs/researchDbClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import {
   executeResilientSelect,
   extractMissingSupabaseColumnName,
@@ -303,6 +304,10 @@ export const toggleSaveLiteratureItem = async (
   );
 
   const client = getResearchDbClient();
+  if (!client) {
+    void showTourPromoToast();
+    return { isSaved: false };
+  }
 
   if (existingIdx >= 0) {
     // Remove from saved
@@ -423,6 +428,10 @@ export const deleteSavedLiteratureItem = async (id: string): Promise<boolean> =>
   persistLocalItems(updated);
 
   const client = getResearchDbClient();
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
   if (client) {
     try {
       const { data: existing } = await client

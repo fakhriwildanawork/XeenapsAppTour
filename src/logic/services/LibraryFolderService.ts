@@ -1,4 +1,5 @@
 import { getSupabase } from './supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import { LibraryFolder, LibraryItem } from '@logic/types';
 import { getUserTimezone } from '@logic/utils';
 import { fetchLibraryPaginatedFromSupabase } from './LibrarySupabaseService';
@@ -546,7 +547,10 @@ export const createLibraryFolder = async (payload: {
   color?: string;
 }): Promise<LibraryFolder | null> => {
   const client = getSupabase();
-  if (!client) return null;
+  if (!client) {
+    void showTourPromoToast();
+    return null;
+  }
 
   const cleanName = (payload.name || '').trim();
   if (!cleanName) return null;
@@ -602,7 +606,10 @@ export const updateLibraryFolder = async (
 ): Promise<LibraryFolder | null> => {
   const cleanId = (id || '').trim();
   const client = getSupabase();
-  if (!client || !cleanId) return null;
+  if (!client || !cleanId) {
+    if (!client) void showTourPromoToast();
+    return null;
+  }
 
   const now = new Date().toISOString();
   const timezone = getUserTimezone();
@@ -653,7 +660,10 @@ export const updateLibraryFolder = async (
 export const deleteLibraryFolder = async (folderId: string): Promise<boolean> => {
   const cleanId = (folderId || '').trim();
   const client = getSupabase();
-  if (!client || !cleanId) return false;
+  if (!client || !cleanId) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   const { error } = await client
     .from('library_folders')
@@ -743,7 +753,10 @@ export const addItemsToFolder = async (
 ): Promise<boolean> => {
   const cleanFolderId = (folderId || '').trim();
   const client = getSupabase();
-  if (!client || !cleanFolderId) return false;
+  if (!client || !cleanFolderId) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   const uniqueIds = Array.from(
     new Set(libraryIds.map((id) => (id || '').trim()).filter(Boolean))
@@ -797,7 +810,10 @@ export const removeItemsFromFolder = async (
 ): Promise<boolean> => {
   const cleanFolderId = (folderId || '').trim();
   const client = getSupabase();
-  if (!client || !cleanFolderId) return false;
+  if (!client || !cleanFolderId) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   const uniqueIds = Array.from(
     new Set(libraryIds.map((id) => (id || '').trim()).filter(Boolean))
@@ -836,7 +852,10 @@ export const setItemFolders = async (
 ): Promise<boolean> => {
   const cleanLibraryId = (libraryId || '').trim();
   const client = getSupabase();
-  if (!client || !cleanLibraryId) return false;
+  if (!client || !cleanLibraryId) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   const existingIds = await fetchItemFolderIds(cleanLibraryId);
   const targetSet = new Set(targetFolderIds.map((id) => id.trim()).filter(Boolean));

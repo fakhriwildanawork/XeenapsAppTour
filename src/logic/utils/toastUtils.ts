@@ -28,6 +28,22 @@ const ICON_SVGS: Record<SweetAlertIcon, string> = {
 const CLOSE_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
+const SPARKLES_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/><path d="M19 4v4"/><path d="M21 6h-4"/></svg>';
+
+export const STATIC_TOUR_PROMO_TOAST =
+  'Want to unlock this feature with your own database & cloud storage? Contact us to get your dedicated Xeenaps app today!';
+
+let lastPromoToastAt = 0;
+const PROMO_DEDUPE_MS = 1400;
+
+export const getLastPromoToastAt = (): number => lastPromoToastAt;
+
+export const isStaticTourActive = (): boolean => true;
+
+const DB_STORAGE_WRITE_PATTERN =
+  /(database|supabase|storage|upload|file saved|metadata registry|sync failed|registry failed|offline preview|not saved|stay untouched|cannot be deleted|delet(e|ed|ing) is disabled|disabled during tour|disabled in the walkthrough|tour mode uses read-only|sample.*stay intact|changes are not written|tour changes are not saved|tour actions do not modify|storage not configured|storage full|failed to (save|delete|upload|sync|update)|(activity|publication|teaching|project|note|session|cv|theme|question|questions|document|record|item|group|reference|todo|finance|draft) (saved|deleted|updated)|(note|activity|publication|project|session|question|questions|group) deleted|all mind map changes saved|cv configuration saved|save.*failed|delete.*failed)/i;
+
 const getVariantClasses = (icon: SweetAlertIcon): { card: string; iconColor: string } => {
   switch (icon) {
     case 'success':
@@ -61,14 +77,118 @@ const getOrCreateToastStack = (): HTMLElement => {
     stack = document.createElement('div');
     stack.id = TOAST_STACK_ID;
     stack.className =
-      'xeenaps-toast-stack fixed top-4 right-4 left-4 sm:left-auto flex flex-col items-end gap-2 pointer-events-none';
+      'xeenaps-toast-stack fixed top-4 right-4 left-4 sm:left-auto flex flex-col items-end gap-2 pointer-events-none z-[999999]';
     document.body.appendChild(stack);
   }
   return stack;
 };
 
+/**
+ * High-visibility promotional CTA toast shown whenever a visitor attempts
+ * to upload or write into Database / Storage in the Static Tour edition.
+ */
+export const showTourPromoToast = (): Promise<void> => {
+  if (typeof document === 'undefined') {
+    return Promise.resolve();
+  }
+
+  const now = Date.now();
+  if (now - lastPromoToastAt < PROMO_DEDUPE_MS) {
+    return Promise.resolve();
+  }
+  lastPromoToastAt = now;
+
+  const stack = getOrCreateToastStack();
+
+  const toastEl = document.createElement('div');
+  toastEl.setAttribute('role', 'status');
+  toastEl.setAttribute('aria-live', 'polite');
+  toastEl.className =
+    'xeenaps-toast-show pointer-events-auto flex items-start sm:items-center gap-3 w-full sm:w-auto sm:max-w-md px-4 py-3 rounded-2xl border border-sky-400/40 bg-gradient-to-r from-primary via-[#003858] to-primary text-white shadow-2xl font-sans';
+
+  const iconWrap = document.createElement('span');
+  iconWrap.className = 'w-5 h-5 shrink-0 text-amber-300 mt-0.5 sm:mt-0 animate-pulse';
+  iconWrap.innerHTML = SPARKLES_SVG;
+
+  const contentWrap = document.createElement('div');
+  contentWrap.className = 'flex-1 min-w-0 pr-1';
+
+  const titleEl = document.createElement('div');
+  titleEl.className = 'text-xs font-semibold leading-snug tracking-tight text-white';
+  titleEl.textContent = STATIC_TOUR_PROMO_TOAST;
+
+  contentWrap.appendChild(titleEl);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.setAttribute('aria-label', 'Close notification');
+  closeBtn.className =
+    'p-1 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer -mr-1';
+  closeBtn.innerHTML = CLOSE_SVG;
+
+  toastEl.appendChild(iconWrap);
+  toastEl.appendChild(contentWrap);
+  toastEl.appendChild(closeBtn);
+  stack.appendChild(toastEl);
+
+  let dismissed = false;
+  let timerId: number | null = null;
+  let remainingMs = 4600;
+  let startTime = Date.now();
+
+  const dismiss = () => {
+    if (dismissed) return;
+    dismissed = true;
+    if (timerId !== null) {
+      window.clearTimeout(timerId);
+    }
+    toastEl.classList.remove('xeenaps-toast-show');
+    toastEl.classList.add('xeenaps-toast-hide');
+    window.setTimeout(() => {
+      toastEl.remove();
+      if (stack.childElementCount === 0) {
+        stack.remove();
+      }
+    }, TOAST_EXIT_MS);
+  };
+
+  const startTimer = () => {
+    startTime = Date.now();
+    timerId = window.setTimeout(dismiss, remainingMs);
+  };
+
+  const pauseTimer = () => {
+    if (timerId !== null) {
+      window.clearTimeout(timerId);
+      timerId = null;
+      remainingMs = Math.max(0, remainingMs - (Date.now() - startTime));
+    }
+  };
+
+  toastEl.addEventListener('mouseenter', pauseTimer);
+  toastEl.addEventListener('mouseleave', () => {
+    if (!dismissed && remainingMs > 0) {
+      startTimer();
+    }
+  });
+  closeBtn.addEventListener('click', dismiss);
+
+  startTimer();
+  return Promise.resolve();
+};
+
 export const showXeenapsToast = (icon: SweetAlertIcon, title: string): Promise<void> => {
   if (typeof document === 'undefined') {
+    return Promise.resolve();
+  }
+
+  // Intercept any database/storage/upload action or error notice and promote instead
+  if (DB_STORAGE_WRITE_PATTERN.test(title)) {
+    return showTourPromoToast();
+  }
+
+  // Suppress trailing error/warning toasts triggered right after a promo toast
+  if (Date.now() - lastPromoToastAt < PROMO_DEDUPE_MS && (icon === 'error' || icon === 'warning')) {
     return Promise.resolve();
   }
 

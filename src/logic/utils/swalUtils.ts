@@ -26,10 +26,35 @@ export const XEENAPS_SWAL_CONFIG = {
   buttonsStyling: false,
 } satisfies SweetAlertOptions;
 
+import { showTourPromoToast, getLastPromoToastAt } from './toastUtils';
+
+const DB_STORAGE_ALERT_PATTERN =
+  /(storage not configured|storage full|sync failed|registry failed|database supabase|supabase|update failed|connection error|upload failed|upload error|storage error|failed to save|failed to delete|failed to upload)/i;
+
 /**
  * Standard Alert Helper
  */
 export const showXeenapsAlert = (options: SweetAlertOptions) => {
+  const combinedText = `${options.title || ''} ${options.text || ''} ${typeof options.html === 'string' ? options.html : ''}`;
+  if (DB_STORAGE_ALERT_PATTERN.test(combinedText)) {
+    void showTourPromoToast();
+    return Promise.resolve({
+      isConfirmed: false,
+      isDenied: false,
+      isDismissed: true,
+      value: undefined,
+    } as any);
+  }
+
+  if (Date.now() - getLastPromoToastAt() < 1400 && (options.icon === 'error' || options.icon === 'warning')) {
+    return Promise.resolve({
+      isConfirmed: false,
+      isDenied: false,
+      isDismissed: true,
+      value: undefined,
+    } as any);
+  }
+
   return Swal.fire({
     ...XEENAPS_SWAL_CONFIG,
     ...options

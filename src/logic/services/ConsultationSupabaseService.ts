@@ -1,4 +1,5 @@
 import { getSupabase } from '../libs/supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import {
   ConsultationMessage,
   ConsultationSession,
@@ -219,7 +220,8 @@ export const upsertConsultationSessionToSupabase = async (
 
   const client = getSupabase();
   if (!client) {
-    return { success: true, savedToDb: false };
+    void showTourPromoToast();
+    return { success: false, savedToDb: false };
   }
 
   const nowIso = new Date().toISOString();
@@ -289,7 +291,8 @@ export const updateConsultationPinnedQuotesInSupabase = async (
 
   const client = getSupabase();
   if (!client) {
-    return { success: true, savedToDb: false };
+    void showTourPromoToast();
+    return { success: false, savedToDb: false };
   }
 
   const tz = getUserTimezone();
@@ -327,7 +330,8 @@ export const deleteConsultationSessionFromSupabase = async (
 
   const client = getSupabase();
   if (!client) {
-    return { success: true, deletedFromDb: false };
+    void showTourPromoToast();
+    return { success: false, deletedFromDb: false };
   }
 
   try {

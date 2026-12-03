@@ -1,4 +1,5 @@
 import { getSupabase } from '../libs/supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import { NoteColorTheme, NoteContent, NoteItem } from '@logic/types';
 import { getUserTimezone } from '@logic/utils';
 import { isValidS3AssetKey } from './unifiedStorageService';
@@ -255,7 +256,8 @@ export const upsertNoteToSupabase = async (
 
   const client = getSupabase();
   if (!client) {
-    return { success: true, savedToDb: false };
+    void showTourPromoToast();
+    return { success: false, savedToDb: false };
   }
 
   const nowIso = new Date().toISOString();
@@ -316,7 +318,10 @@ export const patchNoteMetadataInSupabase = async (
   safeWriteLocalNotes(updatedLocal);
 
   const client = getSupabase();
-  if (!client) return { success: true, savedToDb: false };
+  if (!client) {
+    void showTourPromoToast();
+    return { success: false, savedToDb: false };
+  }
 
   const dbPatch: Record<string, any> = {
     updated_at: nowIso,
@@ -352,7 +357,10 @@ export const deleteNoteFromSupabase = async (id: string): Promise<boolean> => {
   safeWriteLocalNotes(filteredLocal);
 
   const client = getSupabase();
-  if (!client) return true;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const { error } = await client.from('notes').delete().eq('id', id);

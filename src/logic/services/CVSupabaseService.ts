@@ -1,6 +1,7 @@
 import { getSupabase } from '../libs/supabaseClient';
 import { CVDocument, CVTemplateType } from '@logic/types';
 import { getCurrentDeviceISO } from '@logic/utils';
+import { showTourPromoToast } from '../utils/toastUtils';
 import {
   normalizeCVColorTheme,
   normalizeCVFontStyle,
@@ -196,7 +197,10 @@ export const upsertCVToSupabase = async (item: CVDocument): Promise<boolean> => 
   safeWriteLocalCVs(nextLocal);
 
   const client = getSupabase();
-  if (!client) return true;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   const basePayload = {
     id: normalizedItem.id,
@@ -253,7 +257,10 @@ export const deleteCVFromSupabase = async (id: string): Promise<boolean> => {
   safeWriteLocalCVs(existing.filter((entry) => entry.id !== cleanId));
 
   const client = getSupabase();
-  if (!client) return true;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const { error } = await client.from('cv_documents').delete().eq('id', cleanId);

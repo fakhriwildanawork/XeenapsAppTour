@@ -1,4 +1,5 @@
 import { getSupabase } from './supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import { BloomsLevel, QuestionItem, QuestionOption } from '@logic/types';
 import { getUserTimezone } from '@logic/utils';
 
@@ -289,7 +290,10 @@ const buildQuestionUpsertPayload = (item: QuestionItem): Record<string, any> => 
 
 export const upsertQuestionToSupabase = async (item: QuestionItem): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   const payload = buildQuestionUpsertPayload(item);
 
@@ -304,7 +308,10 @@ export const upsertQuestionToSupabase = async (item: QuestionItem): Promise<bool
 
 export const upsertQuestionsBatchToSupabase = async (items: QuestionItem[]): Promise<boolean> => {
   const client = getSupabase();
-  if (!client || items.length === 0) return items.length === 0;
+  if (!client || items.length === 0) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   const payloads = items.map(buildQuestionUpsertPayload);
   const { error } = await client.from('questions').upsert(payloads, { onConflict: 'id' });
@@ -318,7 +325,10 @@ export const upsertQuestionsBatchToSupabase = async (items: QuestionItem[]): Pro
 
 export const deleteQuestionFromSupabase = async (id: string): Promise<boolean> => {
   const client = getSupabase();
-  if (!client || !id) return false;
+  if (!client || !id) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   const { error } = await client.from('questions').delete().eq('id', id);
 
@@ -332,7 +342,10 @@ export const deleteQuestionFromSupabase = async (id: string): Promise<boolean> =
 export const deleteQuestionsBatchFromSupabase = async (ids: string[]): Promise<boolean> => {
   const client = getSupabase();
   const cleanIds = Array.from(new Set(ids.map((id) => String(id || '').trim()).filter(Boolean)));
-  if (!client || cleanIds.length === 0) return false;
+  if (!client || cleanIds.length === 0) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   const { error } = await client.from('questions').delete().in('id', cleanIds);
 

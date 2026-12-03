@@ -1,4 +1,5 @@
 import { getSupabase } from './supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import { getResearchDbClient } from '../libs/researchDbClient';
 import { LibraryItem, LibraryItemDbRow } from '@logic/types';
 import { getUserTimezone } from '@logic/utils';
@@ -1261,7 +1262,7 @@ export const patchLibraryItemMetadataInSupabase = async (
 
   const client = getSupabase();
   if (!client) {
-    console.error('[LibrarySupabaseService] Supabase client is not initialized.');
+    void showTourPromoToast();
     return false;
   }
 
@@ -1332,6 +1333,10 @@ export const saveLibraryItemWithShard = async (
   item: LibraryItem,
   options?: SaveLibraryShardOptions
 ): Promise<{ success: boolean; item: LibraryItem }> => {
+  if (!getSupabase()) {
+    void showTourPromoToast();
+    return { success: false, item };
+  }
   const prevExplanationJsonId = item.explanationJsonId;
   const prevMindmapJsonId = item.mindmapJsonId;
   const prevSupportingJsonId = item.supportingJsonId;
@@ -1647,6 +1652,7 @@ export const batchUpsertLibraryItemsToSupabase = async (
 ): Promise<{ successCount: number; failedCount: number; savedItems: LibraryItem[] }> => {
   const client = getSupabase();
   if (!client || items.length === 0) {
+    if (!client) void showTourPromoToast();
     return { successCount: 0, failedCount: items.length, savedItems: [] };
   }
 
@@ -1730,7 +1736,7 @@ export const batchUpsertLibraryItemsToSupabase = async (
 export const deleteLibraryItemFromSupabase = async (id: string): Promise<boolean> => {
   const client = getSupabase();
   if (!client) {
-    console.error('[LibrarySupabaseService] Supabase client is not initialized.');
+    void showTourPromoToast();
     return false;
   }
 
@@ -1768,6 +1774,10 @@ export const deleteLibraryItemCompletely = async (
   id: string,
   hintItem?: LibraryItem
 ): Promise<boolean> => {
+  if (!getSupabase()) {
+    void showTourPromoToast();
+    return false;
+  }
   const cleanId = (id || '').trim();
   if (!cleanId) return false;
 

@@ -7,6 +7,7 @@ import {
 import { getCurrentDeviceISO, getUserTimezone } from '@logic/utils';
 import { executeResilientSelect } from '../utils/supabaseSelectHelper';
 import { getResearchDbClient } from '../libs/researchDbClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import { deleteJsonShard, readJsonShard, writeJsonShard } from './jsonShardHelper';
 import { isValidS3AssetKey } from './unifiedStorageService';
 
@@ -527,7 +528,10 @@ export const upsertBrainstormingToSupabase = async (
   item: BrainstormingItem
 ): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   const now = getCurrentDeviceISO();
   const timezone = getUserTimezone();
@@ -678,7 +682,10 @@ export const patchBrainstormingFavoriteInSupabase = async (
   isFavorite: boolean
 ): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client || !id) return false;
+  if (!client || !id) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   const now = getCurrentDeviceISO();
   const { error } = await client
@@ -701,7 +708,10 @@ export const patchBrainstormingFavoriteInSupabase = async (
 
 export const deleteBrainstormingFromSupabase = async (id: string): Promise<boolean> => {
   const client = getResearchDbClient();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const { data: existing } = await client

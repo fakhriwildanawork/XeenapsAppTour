@@ -1,4 +1,6 @@
 import { UserProfile } from '@logic/types';
+import { getSupabase } from '../libs/supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import { fetchProfileFromSupabase } from './ProfileSupabaseService';
 import {
   createPresignedGetUrl,
@@ -194,6 +196,10 @@ export const uploadProfilePhoto = async (
   nodeId?: string;
   sizeBytes?: number;
 } | null> => {
+  if (!getSupabase()) {
+    void showTourPromoToast();
+    return null;
+  }
   try {
     const { blob, dataUrl, ext } =
       source instanceof File ? await compressProfileImage(source) : source;
@@ -250,6 +256,10 @@ export const deleteProfilePhoto = async (
   sizeBytes?: number,
   nodeId?: string
 ): Promise<boolean> => {
+  if (!getSupabase()) {
+    void showTourPromoToast();
+    return false;
+  }
   if (!fileId) return true;
   try {
     const parsed = parseStorageNodeCell(nodeUrl);

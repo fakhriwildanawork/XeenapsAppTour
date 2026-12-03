@@ -1,4 +1,5 @@
 import { getSupabase } from '../libs/supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import {
   ActivityItem,
   ActivityLevel,
@@ -453,6 +454,10 @@ export const upsertActivityToSupabase = async (item: ActivityItem): Promise<bool
   };
 
   const client = getSupabase();
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   let previousKey = itemToCache.vaultJsonId || '';
   let previousNodeUrl = itemToCache.storageNodeUrl || '';
@@ -594,7 +599,10 @@ export const patchActivityFavoriteInSupabase = async (
   safeWriteLocalActivities(nextLocal);
 
   const client = getSupabase();
-  if (!client) return true;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const { error } = await client
@@ -624,7 +632,10 @@ export const deleteActivityFromSupabase = async (id: string): Promise<boolean> =
   safeWriteLocalActivities(filteredLocal);
 
   const client = getSupabase();
-  if (!client) return true;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const { data: existing } = await client

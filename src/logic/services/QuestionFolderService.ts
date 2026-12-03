@@ -1,4 +1,5 @@
 import { getSupabase } from './supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import { QuestionFolder, QuestionItem } from '@logic/types';
 import { getUserTimezone } from '@logic/utils';
 import { fetchQuestionsPaginatedLookahead } from './QuestionSupabaseService';
@@ -179,7 +180,10 @@ export const createQuestionFolder = async (payload: {
   color?: string;
 }): Promise<QuestionFolder | null> => {
   const client = getSupabase();
-  if (!client) return null;
+  if (!client) {
+    void showTourPromoToast();
+    return null;
+  }
 
   const cleanName = (payload.name || '').trim();
   if (!cleanName) return null;
@@ -233,7 +237,10 @@ export const updateQuestionFolder = async (
 ): Promise<QuestionFolder | null> => {
   const cleanId = (id || '').trim();
   const client = getSupabase();
-  if (!client || !cleanId) return null;
+  if (!client || !cleanId) {
+    if (!client) void showTourPromoToast();
+    return null;
+  }
 
   const now = new Date().toISOString();
   const timezone = getUserTimezone();
@@ -282,7 +289,10 @@ export const updateQuestionFolder = async (
 export const deleteQuestionFolder = async (folderId: string): Promise<boolean> => {
   const cleanId = (folderId || '').trim();
   const client = getSupabase();
-  if (!client || !cleanId) return false;
+  if (!client || !cleanId) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   const { error } = await client.from('question_folders').delete().eq('id', cleanId);
 
@@ -365,7 +375,10 @@ export const addQuestionsToGroup = async (
 ): Promise<boolean> => {
   const cleanFolderId = (folderId || '').trim();
   const client = getSupabase();
-  if (!client || !cleanFolderId) return false;
+  if (!client || !cleanFolderId) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   const uniqueIds = Array.from(
     new Set(questionIds.map((id) => (id || '').trim()).filter(Boolean))
@@ -419,7 +432,10 @@ export const removeQuestionsFromGroup = async (
 ): Promise<boolean> => {
   const cleanFolderId = (folderId || '').trim();
   const client = getSupabase();
-  if (!client || !cleanFolderId) return false;
+  if (!client || !cleanFolderId) {
+    if (!client) void showTourPromoToast();
+    return false;
+  }
 
   const uniqueIds = Array.from(
     new Set(questionIds.map((id) => (id || '').trim()).filter(Boolean))

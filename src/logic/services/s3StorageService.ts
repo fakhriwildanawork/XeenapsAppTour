@@ -1,5 +1,6 @@
 import { getS3EnvironmentConfig } from '../constants';
 import { getSupabase } from '../libs/supabaseClient';
+import { showTourPromoToast, STATIC_TOUR_PROMO_TOAST } from '../utils/toastUtils';
 import { encryptS3SecretKey, decryptS3SecretKey } from './storageCryptoService';
 import {
   STORAGE_LOCK_BYTES,
@@ -843,7 +844,10 @@ export const saveStorageNodeToSupabase = async (
   masterPassword?: string
 ): Promise<{ success: boolean; error?: string }> => {
   const client = getSupabase();
-  if (!client) return { success: false, error: 'Database Supabase belum terhubung.' };
+  if (!client) {
+    void showTourPromoToast();
+    return { success: false, error: STATIC_TOUR_PROMO_TOAST };
+  }
 
   try {
     const { ciphertext, iv } = await encryptS3SecretKey(nodeData.secretAccessKey, masterPassword);
@@ -894,10 +898,15 @@ export const updateNodeQuotaLimitInService = async (
   nodeId: string,
   limitBytes: number
 ): Promise<{ success: boolean; quotaInfo?: StorageQuotaInfo; error?: string }> => {
+  if (!getSupabase()) {
+    void showTourPromoToast();
+    return { success: false, error: STATIC_TOUR_PROMO_TOAST };
+  }
   const cleanLimit = Math.max(1_000_000, Math.trunc(Number(limitBytes) || STORAGE_LOCK_BYTES));
   const row = await updateStorageNodeQuotaLimit(nodeId, cleanLimit);
   if (!row) {
-    return { success: false, error: 'Failed to update storage limit in database.' };
+    void showTourPromoToast();
+    return { success: false, error: STATIC_TOUR_PROMO_TOAST };
   }
 
   let matchedNode = memoryNodesCache.find((n) => n.nodeId === nodeId);
@@ -964,7 +973,10 @@ export const deleteStorageNodeFromSupabase = async (
   masterPassword?: string
 ): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   try {
     const { error } = await client.from('storage_nodes').delete().eq('node_id', nodeId);
@@ -1299,6 +1311,14 @@ export const checkMultiNodeUploadCapacity = async (
   targetNodeId?: string;
   message?: string;
 }> => {
+  if (!getSupabase()) {
+    void showTourPromoToast();
+    return {
+      ok: false,
+      reason: 'NO_CONFIG',
+      message: STATIC_TOUR_PROMO_TOAST,
+    };
+  }
   await ensureStorageNodesHydrated().catch(() => {});
   const candidates = getOrderedNodeCandidates();
   if (candidates.length === 0) {
@@ -1357,6 +1377,17 @@ export const uploadFileToS3Node = async (
   customNodeConfig?: S3NodeConfig | null,
   onProgress?: (percent: number) => void
 ): Promise<StorageUploadResult> => {
+  if (!getSupabase()) {
+    void showTourPromoToast();
+    return {
+      fileId: '',
+      storageNodeUrl: '',
+      provider: 'LOCAL',
+      publicOrPresignedUrl: '',
+      status: 'error',
+      error: STATIC_TOUR_PROMO_TOAST,
+    };
+  }
   await ensureStorageNodesHydrated().catch(() => {});
 
   const currentActiveConfig = getActiveS3Config();
@@ -2195,6 +2226,10 @@ export const updateTextFileInS3 = async (
   error?: string;
   latencyMs: number;
 }> => {
+  if (!getSupabase()) {
+    void showTourPromoToast();
+    return { success: false, url: '', error: STATIC_TOUR_PROMO_TOAST, latencyMs: 0 };
+  }
   const start = Date.now();
   await ensureStorageNodesHydrated().catch(() => {});
 
@@ -2300,6 +2335,10 @@ export const deleteFileFromS3Node = async (
   sizeBytesHint?: number,
   nodeIdHint?: string
 ): Promise<boolean> => {
+  if (!getSupabase()) {
+    void showTourPromoToast();
+    return false;
+  }
   const cleanKey = (parseStorageNodeCell(fileIdOrKey).url || fileIdOrKey || '').trim();
   if (!cleanKey) return true;
 
@@ -2361,6 +2400,13 @@ export const uploadBase64ToS3 = async (
   sizeBytes?: number;
   error?: string;
 }> => {
+  if (!getSupabase()) {
+    void showTourPromoToast();
+    return {
+      success: false,
+      error: STATIC_TOUR_PROMO_TOAST,
+    };
+  }
   try {
     await ensureStorageNodesHydrated().catch(() => {});
     const arr = base64Data.split(',');

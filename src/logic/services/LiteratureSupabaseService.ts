@@ -1,4 +1,5 @@
 import { getSupabase } from './supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import { ArchivedArticleItem, ArchivedBookItem } from '@logic/types';
 
 /**
@@ -51,7 +52,10 @@ export const fetchArchivedArticlesPaginatedFromSupabase = async (
 
 export const upsertArchivedArticleToSupabase = async (item: Partial<ArchivedArticleItem>): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   // Sanitize: Remove generated column 'search_all' if present
   const { search_all, ...cleanItem } = item as any;
@@ -69,7 +73,10 @@ export const upsertArchivedArticleToSupabase = async (item: Partial<ArchivedArti
 
 export const deleteArchivedArticleFromSupabase = async (id: string): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   const { error } = await client
     .from('archived_articles')
@@ -127,7 +134,10 @@ export const fetchArchivedBooksPaginatedFromSupabase = async (
 
 export const upsertArchivedBookToSupabase = async (item: Partial<ArchivedBookItem>): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   const { search_all, ...cleanItem } = item as any;
   
@@ -144,7 +154,10 @@ export const upsertArchivedBookToSupabase = async (item: Partial<ArchivedBookIte
 
 export const deleteArchivedBookFromSupabase = async (id: string): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   const { error } = await client
     .from('archived_books')

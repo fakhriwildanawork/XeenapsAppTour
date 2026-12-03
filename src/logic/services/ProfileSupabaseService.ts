@@ -1,4 +1,5 @@
 import { getSupabase } from './supabaseClient';
+import { showTourPromoToast } from '../utils/toastUtils';
 import { UserProfile, EducationEntry, CareerEntry } from '@logic/types';
 import {
   DEMO_CV_PROFILE,
@@ -92,7 +93,10 @@ export const upsertProfileToSupabase = async (
   profile: UserProfile
 ): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   const nowIso = new Date().toISOString();
   const payload: Record<string, any> = {
@@ -146,7 +150,10 @@ export const upsertEducationToSupabase = async (
   entry: EducationEntry
 ): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   const payload: Record<string, any> = {
     ...entry,
@@ -172,7 +179,10 @@ export const deleteEducationFromSupabase = async (
   id: string
 ): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
   const { error } = await client
     .from('education_history')
     .delete()
@@ -202,7 +212,10 @@ export const upsertCareerToSupabase = async (
   entry: CareerEntry
 ): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
 
   const payload: Record<string, any> = {
     ...entry,
@@ -226,7 +239,10 @@ export const upsertCareerToSupabase = async (
 
 export const deleteCareerFromSupabase = async (id: string): Promise<boolean> => {
   const client = getSupabase();
-  if (!client) return false;
+  if (!client) {
+    void showTourPromoToast();
+    return false;
+  }
   const { error } = await client
     .from('career_history')
     .delete()
