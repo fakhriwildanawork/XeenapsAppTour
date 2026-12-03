@@ -31,7 +31,6 @@ npm run build
 3. **Jika memakai Cloudflare Pages:**
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
-   - Routing SPA otomatis ditangani oleh `public/_redirects`.
 4. Tambahkan custom subdomain gratis (misal `demo.domainanda.com`) di tab **Custom Domains**.
 
 ### 2. Vercel *(Static SPA)*
@@ -41,7 +40,7 @@ npm run build
 
 ### 3. Netlify
 1. Hubungkan repository ini ke Netlify (atau drag & drop folder `dist/` setelah `npm run build`).
-2. Pengaturan build & SPA fallback sudah otomatis terbaca dari `netlify.toml` dan `public/_redirects`.
+2. Pengaturan build & SPA fallback sudah otomatis terbaca dari `netlify.toml`.
 
 ---
 
